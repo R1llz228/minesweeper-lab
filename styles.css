@@ -1,0 +1,226 @@
+/* --- Глобальные стили и переменные --- */
+:root {
+    --bg-primary: #1e1e2f;          /* Темный фон страницы */
+    --bg-secondary: #2c2c44;        /* Фон игрового контейнера */
+    --text-color: #e0e0e0;          /* Основной цвет текста */
+    --accent-color-1: #4CAF50;      /* Зеленый (например, для цифр 1, кнопки) */
+    --accent-color-2: #FFEB3B;      /* Желтый (для цифр 2) */
+    --accent-color-3: #FF5722;      /* Оранжевый/Красный (для цифр 3, мины) */
+    --accent-color-4: #2196F3;      /* Синий (для цифр 4) */
+    --accent-color-5: #9C27B0;      /* Фиолетовый (для цифр 5) */
+
+    --cell-closed-bg: #3a3a5a;      /* Фон закрытой клетки */
+    --cell-opened-bg: #26263b;      /* Фон открытой клетки */
+    --border-dark: #1a1a2e;         /* Темный бордер */
+    --border-light: #444466;        /* Светлый бордер */
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Poppins', sans-serif; /* Более современный шрифт для интерфейса */
+    background-color: var(--bg-primary);
+    color: var(--text-color);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    overflow: hidden; /* Чтобы не было полос прокрутки */
+}
+
+/* --- Контейнер игры --- */
+.game-container {
+    background-color: var(--bg-secondary);
+    padding: 25px;
+    border-radius: 15px;
+    box-shadow: 0 15px 30px rgba(0, 0, 0, 0.4), 0 0 10px rgba(0, 0, 0, 0.2) inset;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* --- Хедер игры (счетчики и кнопка) --- */
+.game-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: var(--bg-primary);
+    padding: 15px 20px;
+    border-radius: 10px;
+    box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.3);
+    border: 1px solid var(--border-light);
+}
+
+.panel-item {
+    text-align: center;
+}
+
+.label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    opacity: 0.7;
+    display: block;
+    margin-bottom: 3px;
+    color: var(--accent-color-1);
+}
+
+.display {
+    background-color: var(--border-dark);
+    color: var(--accent-color-3); /* Яркий цвет для дисплеев */
+    font-family: 'Roboto Mono', monospace; /* Моноширинный шрифт для цифр */
+    font-size: 24px;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 5px;
+    width: 70px; /* Фиксированная ширина для трех цифр */
+    text-align: center;
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.6);
+}
+
+.restart-button {
+    background-color: var(--accent-color-1);
+    color: #fff;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 4px 10px rgba(0, 200, 0, 0.3);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.restart-button:hover {
+    background-color: #43a047;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(0, 200, 0, 0.4);
+}
+
+.restart-button:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3) inset;
+}
+
+/* --- Игровое поле --- */
+.game-board {
+    display: grid;
+    grid-template-columns: repeat(4, 50px); /* Например, 4x4 сетка для демонстрации */
+    grid-gap: 5px; /* Расстояние между клетками */
+    background-color: var(--border-dark);
+    padding: 10px;
+    border-radius: 10px;
+    box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.4), 0 5px 15px rgba(0, 0, 0, 0.2);
+}
+
+/* --- Стили для отдельных клеток --- */
+.cell {
+    width: 50px;
+    height: 50px;
+    border-radius: 8px; /* Скругленные углы клеток */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: 'Roboto Mono', monospace;
+    font-size: 22px;
+    font-weight: 700;
+    user-select: none; /* Запрет выделения текста */
+    transition: all 0.1s ease-out; /* Плавные переходы */
+}
+
+/* 1. Закрытая клетка */
+.cell.closed {
+    background-color: var(--cell-closed-bg);
+    cursor: pointer;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3), inset 0 2px 5px rgba(255, 255, 255, 0.08);
+    border: 1px solid var(--border-light);
+}
+
+/* Эффект при наведении на закрытую клетку */
+.cell.closed.hovered { /* Используем отдельный класс, т.к. JS еще нет */
+    background-color: #484872;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 12px rgba(0, 0, 0, 0.4), inset 0 2px 5px rgba(255, 255, 255, 0.12);
+}
+
+/* 2. Открытая клетка */
+.cell.opened {
+    background-color: var(--cell-opened-bg);
+    cursor: default;
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.4);
+    border: 1px solid var(--border-dark);
+    color: var(--text-color); /* По умолчанию текст белый */
+}
+
+/* 3. Клетка с флажком */
+.cell.closed.flag::after {
+    content: '🚩'; /* Символ флажка */
+    font-size: 28px;
+}
+
+/* 4. Клетка с вопросом */
+.cell.closed.question::after {
+    content: '❓'; /* Символ вопроса */
+    font-size: 28px;
+}
+
+/* 5. Открытая клетка с цифрой */
+.cell.opened.digit-1 { color: var(--accent-color-1); }
+.cell.opened.digit-2 { color: var(--accent-color-2); }
+.cell.opened.digit-3 { color: var(--accent-color-3); }
+.cell.opened.digit-4 { color: var(--accent-color-4); }
+.cell.opened.digit-5 { color: var(--accent-color-5); }
+/* Можно добавить и для других цифр, если нужно */
+
+/* 6. Открытая клетка с миной */
+.cell.opened.mine::after {
+    content: '💣'; /* Символ мины */
+    font-size: 28px;
+    color: var(--text-color); /* Мина белая на темном фоне */
+}
+
+/* 7. Открытая клетка, на которую нажали с миной (взорванная) */
+.cell.opened.mine-exploded {
+    background-color: var(--accent-color-3); /* Красный фон */
+    box-shadow: 0 0 15px rgba(255, 0, 0, 0.6); /* Свечение */
+    animation: pulse-red 0.5s ease-out; /* Анимация пульсации */
+}
+.cell.opened.mine-exploded::after {
+    content: '💥'; /* Символ взрыва */
+    font-size: 30px;
+}
+
+/* 8. Открытая клетка с неверным флажком */
+.cell.opened.mine-false-flag {
+    background-color: #7b2e3e; /* Темно-красный фон */
+    position: relative;
+}
+.cell.opened.mine-false-flag::before {
+    content: '❌'; /* Крестик */
+    font-size: 28px;
+    position: absolute;
+    color: #ff0000;
+    z-index: 2;
+}
+.cell.opened.mine-false-flag::after {
+    content: '🚩'; /* И флажок, который был неверным */
+    font-size: 24px;
+    opacity: 0.5;
+    position: absolute;
+    z-index: 1;
+}
+
+/* --- Анимации --- */
+@keyframes pulse-red {
+    0% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.1); opacity: 0.8; }
+    100% { transform: scale(1); opacity: 1; }
+}
